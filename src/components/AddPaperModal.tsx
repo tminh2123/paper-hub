@@ -144,7 +144,13 @@ export function AddPaperModal({
       resetForm();
       onClose();
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Failed to save paper");
+      const msg =
+        err instanceof Error
+          ? err.message
+          : err && typeof err === "object" && "message" in err
+          ? String((err as { message: unknown }).message)
+          : "Failed to save paper";
+      setSaveError(msg);
     } finally {
       setSaving(false);
     }
@@ -324,7 +330,7 @@ export function AddPaperModal({
                   )}
                   <input
                     type="file"
-                    accept="application/pdf"
+                    accept=".pdf,application/pdf"
                     className="hidden"
                     onChange={(e) => {
                       const f = e.target.files?.[0] || null;

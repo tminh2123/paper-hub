@@ -29,24 +29,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { data, error } = await supabase.storage.from(bucket).download(path);
-  if (error || !data) {
+  // Redirect to a short-lived signed URL so large PDFs (up to 50 MB) stream
+  // directly from Supabase Storage with HTTP Range support and bypass Vercel's
+  // 4.5 MB serverless response payload limit.
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .createSignedUrl(path, 3600);
+
+  if (error || !data?.signedUrl) {
     return NextResponse.json(
       { error: error?.message || "File not found" },
       { status: 404 }
     );
   }
 
-  const contentType =
-    data.type ||
-    (bucket === "paper-pdfs" ? "application/pdf" : "application/octet-stream");
-
-  return new NextResponse(data.stream(), {
-    status: 200,
+  return NextResponse.redirect(data.signedUrl, {
+    status: 302,
     headers: {
-      "Content-Type": contentType,
-      "Content-Disposition": "inline",
-      "Cache-Control": "private, max-age=3600",
+      "Cache-Control": "private, no-store",
     },
   });
 }

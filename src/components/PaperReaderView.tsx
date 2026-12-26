@@ -62,6 +62,7 @@ export function PaperReaderView({
   );
   const [uploadingImg, setUploadingImg] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [copiedBib, setCopiedBib] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -101,6 +102,7 @@ export function PaperReaderView({
 
   async function insertImageFile(file: File) {
     setUploadingImg(true);
+    setUploadError(null);
     try {
       const url = await uploadNoteImage(file);
       const snippet = `\n![figure](${url})\n`;
@@ -113,6 +115,10 @@ export function PaperReaderView({
       } else {
         handleNotesChange(notes + snippet);
       }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload image."
+      );
     } finally {
       setUploadingImg(false);
     }
@@ -132,12 +138,17 @@ export function PaperReaderView({
 
   async function handlePdfUpload(file: File) {
     setUploadingPdf(true);
+    setUploadError(null);
     try {
       const { storagePath, pdfUrl } = await uploadPdfFile(file);
       await onUpdatePaper(paper.id, {
         pdf_storage_path: storagePath,
         ...(pdfUrl ? { pdf_url: pdfUrl } : {}),
       });
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload PDF."
+      );
     } finally {
       setUploadingPdf(false);
     }
@@ -254,10 +265,11 @@ export function PaperReaderView({
                 Upload PDF
                 <input
                   type="file"
-                  accept="application/pdf"
+                  accept=".pdf,application/pdf"
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
+                    e.target.value = "";
                     if (f) handlePdfUpload(f);
                   }}
                 />
@@ -274,6 +286,19 @@ export function PaperReaderView({
               )}
             </div>
           </div>
+
+          {uploadError && (
+            <div className="flex items-center justify-between border-b border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+              <span>{uploadError}</span>
+              <button
+                type="button"
+                onClick={() => setUploadError(null)}
+                className="ml-2 font-semibold underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {viewerUrl ? (
             <iframe

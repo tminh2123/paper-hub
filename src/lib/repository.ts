@@ -183,8 +183,10 @@ export async function uploadPdfFile(
   const path = `${user.id}/${Date.now()}_${sanitizeFileName(file.name)}`;
   const { error } = await supabase.storage
     .from("paper-pdfs")
-    .upload(path, file, { contentType: "application/pdf", upsert: false });
-  if (error) throw error;
+    .upload(path, file, { contentType: "application/pdf", upsert: true });
+  if (error) {
+    throw new Error(`PDF upload failed: ${error.message}`);
+  }
   return { storagePath: path, pdfUrl: "" };
 }
 
@@ -207,8 +209,10 @@ export async function uploadNoteImage(file: File): Promise<string> {
   const path = `${user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage
     .from("note-images")
-    .upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
+    .upload(path, file, { contentType: file.type, upsert: true });
+  if (error) {
+    throw new Error(`Image upload failed: ${error.message}`);
+  }
   return `/api/storage?bucket=note-images&path=${encodeURIComponent(path)}`;
 }
 
