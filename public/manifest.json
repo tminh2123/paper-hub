@@ -1,0 +1,16 @@
+{
+  "name": "PaperHub — Research Notes & Lit Matrix",
+  "short_name": "PaperHub",
+  "description": "Personal research paper manager, PDF reader, Markdown/LaTeX notes, and Literature Review Matrix.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0c",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
