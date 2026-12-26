@@ -5,6 +5,7 @@ import {
   BookOpen,
   Cloud,
   HardDrive,
+  Layers,
   LayoutGrid,
   Library,
   Loader2,
@@ -33,6 +34,7 @@ import {
 } from "@/lib/repository";
 import { AuthGate } from "./AuthGate";
 import { AddPaperModal } from "./AddPaperModal";
+import { BatchImportModal } from "./BatchImportModal";
 import { LibraryView } from "./LibraryView";
 import { MatrixView } from "./MatrixView";
 import { PaperReaderView } from "./PaperReaderView";
@@ -51,6 +53,7 @@ export function PaperHubApp() {
   const [view, setView] = useState<ActiveView>("library");
   const [activePaperId, setActivePaperId] = useState<string | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [batchModalOpen, setBatchModalOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
   // Initialize theme
@@ -131,6 +134,12 @@ export function PaperHubApp() {
     setPapers((prev) => [created, ...prev]);
     setActivePaperId(created.id);
     setView("reader");
+  }
+
+  async function handleCreateBatchItem(input: NewPaperInput): Promise<Paper> {
+    const created = await createPaper(input);
+    setPapers((prev) => [created, ...prev]);
+    return created;
   }
 
   async function handleUpdatePaper(id: string, patch: Partial<Paper>) {
@@ -264,6 +273,16 @@ export function PaperHubApp() {
 
           <button
             type="button"
+            onClick={() => setBatchModalOpen(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            title="Batch import arXiv links, multiple PDFs, or BibTeX"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Batch</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setAddModalOpen(true)}
             className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
           >
@@ -332,6 +351,7 @@ export function PaperHubApp() {
             onUpdatePaper={handleUpdatePaper}
             onDeletePaper={handleDeletePaper}
             onAddClick={() => setAddModalOpen(true)}
+            onBatchClick={() => setBatchModalOpen(true)}
           />
         )}
       </main>
@@ -341,6 +361,14 @@ export function PaperHubApp() {
         onClose={() => setAddModalOpen(false)}
         onCreate={handleCreatePaper}
         existingTags={existingTags}
+      />
+
+      <BatchImportModal
+        open={batchModalOpen}
+        onClose={() => setBatchModalOpen(false)}
+        existingPapers={papers}
+        existingTags={existingTags}
+        onCreateBatchItem={handleCreateBatchItem}
       />
     </div>
   );

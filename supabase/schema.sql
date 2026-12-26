@@ -58,7 +58,11 @@ create trigger trg_workspace_settings_updated_at
 before update on public.workspace_settings
 for each row execute function public.set_updated_at();
 
--- 3. Strict Row Level Security (only the owner can read/write)
+-- 3. Table grants & Strict Row Level Security (only the owner can read/write)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.papers to authenticated;
+grant select, insert, update, delete on table public.workspace_settings to authenticated;
+
 alter table public.papers enable row level security;
 alter table public.workspace_settings enable row level security;
 

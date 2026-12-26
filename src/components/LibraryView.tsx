@@ -11,6 +11,7 @@ import {
   Plus,
   FileText,
   SlidersHorizontal,
+  Layers,
 } from "lucide-react";
 import { STATUS_META, type Paper, type PaperStatus } from "@/types/paper";
 import { getTagColorClass } from "./TagInput";
@@ -22,6 +23,7 @@ interface LibraryViewProps {
   onUpdatePaper: (id: string, patch: Partial<Paper>) => Promise<void>;
   onDeletePaper: (paper: Paper) => Promise<void>;
   onAddClick: () => void;
+  onBatchClick: () => void;
 }
 
 type SortKey = "updated" | "year" | "rating" | "title";
@@ -32,6 +34,7 @@ export function LibraryView({
   onUpdatePaper,
   onDeletePaper,
   onAddClick,
+  onBatchClick,
 }: LibraryViewProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<PaperStatus | "all">("all");
@@ -131,6 +134,14 @@ export function LibraryView({
               <option value="title">Title A–Z</option>
             </select>
           </div>
+          <button
+            type="button"
+            onClick={onBatchClick}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Batch
+          </button>
           <button
             type="button"
             onClick={onAddClick}
